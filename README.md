@@ -50,7 +50,7 @@ A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein
 
 You'll need Newton Internet Enabler 1.1 or 2.0 installed and a working Internet setup (on a real 2100, or in an Einstein build that has networking).
 
-1. Tap **Online**. The login slip suggests `igs.joyjoy.net`, port `6969`. Port `7777` also works.
+1. Tap **Online**. The login slip suggests `igs.joyjoy.net`, port `6969`. Port `7777` also works. The slip remembers the last server, port and name you used; tap **Defaults** to put the IGS settings back.
 2. Enter your IGS account name and password, or type `guest` with no password. Then tap **Connect**. The password field shows what you type, and the password is sent unencrypted, just as with any IGS telnet client. The game never saves the password.
 3. While you're online, the buttons change:
    - **Players** lists who's open for a game (up to 18 names, with players marked ! listed first). Tap a name, then choose the size, time and colour, and the game sends the challenge.

@@ -242,7 +242,10 @@ DefConst('kGoLoginSlip, {
          viewBounds: {left: 8, top: 96, right: 222, bottom: 116}},
         {_proto: protoTextButton, text: "Connect",
          viewBounds: {left: 8, top: 124, right: 70, bottom: 140},
-         buttonClickScript: func() goBase:LoginConnect()}
+         buttonClickScript: func() goBase:LoginConnect()},
+        {_proto: protoTextButton, text: "Defaults",
+         viewBounds: {left: 78, top: 124, right: 140, bottom: 140},
+         buttonClickScript: func() goBase:LoginDefaults()}
     ]
 });
 
@@ -1057,13 +1060,33 @@ DefConst('kGoBase, {
         if not GlobalFnExists('InetGrabLink) and not GlobalFnExists('InetGrabLinkVerbose) then
             return GetRoot():Notify(kNotifyAlert, "Go",
                 "Online play needs Newton Internet Enabler. Install NIE and set up an Internet connection first.");
-        if not self.gNetPrefs then
-            self.gNetPrefs := {host: "igs.joyjoy.net", port: "6969", name: "guest"};
+        if not self.gNetPrefs then self.gNetPrefs := :DefaultNetPrefs();
         self.gLoginFields := Clone({});
         local slip := BuildContext(kGoLoginSlip);
         slip.goBase := self;
         self.gLoginSlip := slip;
         slip:Open();
+    end,
+
+    DefaultNetPrefs: func()
+        {host: "igs.joyjoy.net", port: "6969", name: "guest"},
+
+    // put the standard IGS settings back into the slip (and forget the
+    // saved ones; the new values are saved when you tap Connect)
+    LoginDefaults: func()
+    begin
+        local d := :DefaultNetPrefs();
+        local f;
+        self.gNetPrefs := d;
+        foreach key in ['host, 'port, 'name, 'pass] do
+        begin
+            f := self.gLoginFields.(key);
+            if f and f.entryLine then
+            begin
+                if key = 'pass then SetValue(f.entryLine, 'text, "")
+                else SetValue(f.entryLine, 'text, d.(key));
+            end;
+        end;
     end,
 
     InitLoginField: func(f)
