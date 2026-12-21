@@ -116,8 +116,8 @@ DefConst('kGoInfoButton, {
     // protoInfoButton's menu calls these
     DoInfoAbout: func() goBase:ShowAbout(),
     DoInfoHelp: func() goBase:ShowHelp(),
-    DoInfoPrefs: func()
-        GetRoot():Notify(kNotifyAlert, "Go", "NewtonGo has no preferences yet.")
+    // no preferences yet: Prefs shows the connection log for testing
+    DoInfoPrefs: func() goBase:ShowLog()
 });
 
 DefConst('kGoNewButton, {
@@ -1389,6 +1389,7 @@ DefConst('kGoBase, {
     NetLine: func(s)
     begin
         local sp, code, rest;
+        :NetLog(s);
         try
         begin
             s := :CleanLine(s);
@@ -1408,7 +1409,43 @@ DefConst('kGoBase, {
             end;
         end
         onexception |evt.ex| do
-            nil;
+            :NetLogError();
+    end,
+
+    // keep the last few raw lines and errors, shown from the i menu
+    NetLog: func(s)
+    begin
+        local n;
+        if not self.gNetLog then self.gNetLog := Array(0, nil);
+        n := StrLen(s);
+        if n > 44 then n := 44;
+        AddArraySlot(self.gNetLog, SubStr(s, 0, n));
+        if Length(self.gNetLog) > 10 then ArrayRemoveCount(self.gNetLog, 0, 1);
+    end,
+
+    NetLogError: func()
+    begin
+        local e, msg;
+        msg := "ERROR";
+        try
+        begin
+            e := CurrentException();
+            if e and e.name then msg := msg && e.name;
+            if e and IsFrame(e.data) and e.data.errorCode then
+                msg := msg && e.data.errorCode;
+        end
+        onexception |evt.ex| do nil;
+        self.gNetLastError := msg;
+        :NetLog(msg);
+    end,
+
+    ShowLog: func()
+    begin
+        local txt := "";
+        if not self.gNetLog or Length(self.gNetLog) = 0 then
+            return GetRoot():Notify(kNotifyAlert, "Go", "No connection log yet.");
+        foreach line in self.gNetLog do txt := txt & line & "\n";
+        GetRoot():Notify(kNotifyAlert, "Go log", txt);
     end,
 
     NetPrompt: func(n)
@@ -1875,17 +1912,21 @@ DefConst('kGoBase, {
     // spaces, then leading/trailing spaces are trimmed
     CleanLine: func(s)
     begin
-        local out, c, clean;
-        clean := true;
-        for i := 0 to StrLen(s) - 1 do
-            if s[i] < $  or s[i] > $~ then clean := nil;
-        if clean then return :Trim(s);
-        out := Clone(s);
-        for i := 0 to StrLen(out) - 1 do
+        local out := "";
+        local start := 0;
+        local len := StrLen(s);
+        local o;
+        for i := 0 to len - 1 do
         begin
-            c := out[i];
-            if c < $  or c > $~ then out[i] := $ ;
+            o := Ord(s[i]);
+            if o < 32 or o > 126 then
+            begin
+                out := out & SubStr(s, start, i - start) & " ";
+                start := i + 1;
+            end;
         end;
+        if start = 0 then return :Trim(s);
+        out := out & SubStr(s, start, len - start);
         return :Trim(out);
     end,
 
