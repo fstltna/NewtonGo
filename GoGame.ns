@@ -90,9 +90,13 @@ DefConst('kGoAboutText,
 // The standard "i" button in the lower left corner, showing About text
 DefConst('kGoInfoButton, {
     _proto: protoInfoButton,
+    viewFlags: vVisible + vClickable,
+    viewJustify: 0,
     viewSetupFormScript: func()
     begin
-        local L := goBase:Layout();
+        local L;
+        inherited:?viewSetupFormScript();   // let the proto set up its icon
+        L := goBase:Layout();
         self.viewBounds := RelBounds(6, L.btnTop, 18, 16);
     end,
     buttonClickScript: func() goBase:ShowAbout()
