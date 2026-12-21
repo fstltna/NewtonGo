@@ -18,7 +18,7 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.3.1");
+DefConst('kGoVersion, "1.3.2");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
 DefConst('kGoMaxUndo, 40);        // history depth (memory on 19x19)
@@ -1670,6 +1670,17 @@ DefConst('kGoBase, {
             a := StrPos(rest, "[", 0);
             if a then self.gNetGame := :ToInt(SubStr(rest, a + 1, 6));
             return :NetStartGame();
+        end;
+        // e.g. after a handicap: "Komi is now set to 0.5"
+        if BeginsWith(rest, "Komi is now set to") then
+        begin
+            a := :Tokens(rest);
+            if self.gNetInGame and Length(a) >= 6 then
+            begin
+                self.gNetKomi := a[5];
+                :UpdateInfo();
+            end;
+            return nil;
         end;
         if BeginsWith(rest, "Removing @") then
         begin

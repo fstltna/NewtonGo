@@ -3,6 +3,13 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.3.2 (2026-12-21)
+
+- Online: when the server changes the komi during a game (NNGS sets it to 0.5
+  after a handicap), the info line shows the new value.
+- Handicap games confirmed on NNGS: 9x9 with 2 stones lands on G7 and C3, as on
+  the server.
+
 ## 1.3.1 (2026-12-21)
 
 - Online handicap: the `handicap N` request now goes out when the first game

@@ -1,6 +1,6 @@
 # Go for Newton
 
-Version 1.3.1. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 1.3.2. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein.
 
@@ -80,7 +80,7 @@ Not tested yet:
 
 - **IGS itself** with a registered account. IGS uses the same protocol, and guest login and the
   player list do work there.
-- **Handicap games**, added in 1.3.0: check that the stones land on the same points as on the server.
+- **Handicap games beyond 2 stones on 9x9.** 2 stones on 9x9 are confirmed to match the server; 13x13, 19x19 and larger handicaps haven't been checked yet.
 - **Time running out**, and **adjourned games**.
 
 If something goes wrong online, **i > Prefs > Connection log** shows the last lines the server sent.
