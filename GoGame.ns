@@ -84,6 +84,9 @@ DefConst('kGoBoardTemplate, {
     end
 });
 
+DefConst('kGoHelpText,
+    "Tap a point to play. New starts a game (size, vs Newton or 2 players). Two passes end the game: tap dead stones, then Done. Online plays on IGS.");
+
 DefConst('kGoAboutText,
     "Version 1.0\n(C) 2026 - Marisa Giancarla\ninfo@newtoncity.org\nhttps://newtoncity.org");
 
@@ -94,12 +97,25 @@ DefConst('kGoInfoButton, {
     viewJustify: 0,
     viewSetupFormScript: func()
     begin
-        local L;
+        local L, vb, w, h;
         inherited:?viewSetupFormScript();   // let the proto set up its icon
+        // keep the proto's own size so the "i" stays centred; just move it
+        vb := self.viewBounds;
+        w := vb.right - vb.left;
+        h := vb.bottom - vb.top;
+        if w <= 0 or h <= 0 then
+        begin
+            w := 18;
+            h := 16;
+        end;
         L := goBase:Layout();
-        self.viewBounds := RelBounds(6, L.btnTop, 18, 16);
+        self.viewBounds := RelBounds(6, L.btnTop + (16 - h) div 2, w, h);
     end,
-    buttonClickScript: func() goBase:ShowAbout()
+    // protoInfoButton's menu calls these
+    DoInfoAbout: func() goBase:ShowAbout(),
+    DoInfoHelp: func() goBase:ShowHelp(),
+    DoInfoPrefs: func()
+        GetRoot():Notify(kNotifyAlert, "Go", "NewtonGo has no preferences yet.")
 });
 
 DefConst('kGoNewButton, {
@@ -473,6 +489,9 @@ DefConst('kGoBase, {
 
     ShowAbout: func()
         GetRoot():Notify(kNotifyAlert, "Go", kGoAboutText),
+
+    ShowHelp: func()
+        GetRoot():Notify(kNotifyAlert, "Go", kGoHelpText),
 
     DoNew: func(btn)
     begin
