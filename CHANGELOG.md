@@ -3,6 +3,13 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.3.0 (2026-12-21)
+
+- Online handicap games: three new challenge choices where you play Black with
+  2, 3 or 4 stones (9x9, 13x13, 19x19). When the game starts the Newton sends
+  `handicap N`; the server's "Handicap N" line places the stones, plays the stone
+  sound, and says it's White's move. An opponent's handicap is shown the same way.
+
 ## 1.2.2 (2026-12-21)
 
 - Icon as a Mac resource file (`icon/NewtonGo Icons`, with its BasiliskII

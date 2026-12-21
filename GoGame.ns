@@ -18,7 +18,7 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.2.2");
+DefConst('kGoVersion, "1.3.0");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
 DefConst('kGoMaxUndo, 40);        // history depth (memory on 19x19)
@@ -290,12 +290,16 @@ DefConst('kGoChallengeItems, [
     "19x19, 20 min, I play Black",
     "13x13, 5 min, I play Black",
     "9x9, 5 min, I play Black",
-    "9x9, 5 min, I play White"
+    "9x9, 5 min, I play White",
+    "9x9, 5 min, Black + 2 stones",
+    "13x13, 5 min, Black + 3 stones",
+    "19x19, 10 min, Black + 4 stones"
 ]);
-// [size, main minutes, byo-yomi minutes, my colour]
+// [size, main minutes, byo-yomi minutes, my colour, handicap stones]
 DefConst('kGoChallengeParams, [
-    [19, 10, 10, "B"], [19, 10, 10, "W"], [19, 20, 10, "B"],
-    [13, 5, 5, "B"], [9, 5, 5, "B"], [9, 5, 5, "W"]
+    [19, 10, 10, "B", 0], [19, 10, 10, "W", 0], [19, 20, 10, "B", 0],
+    [13, 5, 5, "B", 0], [9, 5, 5, "B", 0], [9, 5, 5, "W", 0],
+    [9, 5, 5, "B", 2], [13, 5, 5, "B", 3], [19, 10, 10, "B", 4]
 ]);
 
 // Preferences slip, opened from the i menu's Prefs item
@@ -1759,6 +1763,7 @@ DefConst('kGoBase, {
                 if v = 'accept then
                 begin
                     base.gNetOpp := t[1];
+                    base.gNetPendingHandicap := nil;
                     base.gNetPendingSize := base:ToInt(t[3]);
                     base.gNetColor := 2;
                     if StrEqual(t[2], "B") then base.gNetColor := 1;
@@ -1842,7 +1847,8 @@ DefConst('kGoBase, {
         self.gNetChallengeName := self.gNetWhoList[index].name;
         self.gPopupKind := 'challenge;
         gb := self.newBtn:GlobalBox();
-        DoPopup(kGoChallengeItems, gb.left, Max(0, gb.top - 90), self);
+        DoPopup(kGoChallengeItems, gb.left,
+                Max(0, gb.top - 14 * Length(kGoChallengeItems)), self);
     end,
 
     NetChallenge: func(index)
@@ -1853,6 +1859,8 @@ DefConst('kGoBase, {
         self.gNetPendingSize := p[0];
         self.gNetColor := 2;
         if p[3] = "B" then self.gNetColor := 1;
+        // the handicap is set by Black once the game has started
+        self.gNetPendingHandicap := p[4];
         :NetSend("match" && name && p[3] && p[0] && p[1] && p[2]);
         :SetStatus("Challenge sent to" && name & ". Waiting for an answer...");
     end,
@@ -1906,6 +1914,12 @@ DefConst('kGoBase, {
         self.gNetGame := g;
         self.gNetInGame := true;
         self.gMode := 'play;
+        // as Black in a handicap challenge, ask the server for the stones
+        // before the first move; it answers with a "Handicap N" move line
+        if self.gNetColor = 1 and self.gNetPendingHandicap
+           and self.gNetPendingHandicap >= 2 then
+            :NetSend("handicap" && self.gNetPendingHandicap);
+        self.gNetPendingHandicap := nil;
         if g then :NetSend("games" && g);     // reply includes the komi
         :SetStatus("Game started.");
     end,
@@ -1977,7 +1991,10 @@ DefConst('kGoBase, {
         else if StrEqual(t[0], "Handicap") and Length(t) > 1 then
         begin
             :PlaceHandicap(:ToInt(t[1]));
+            self.gLast := nil;
             self.gToMove := 2;
+            :StoneSound();
+            self.gMsg := "Handicap" && t[1] & ". White to play.";
         end
         else
         begin

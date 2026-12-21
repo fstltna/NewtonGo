@@ -1,6 +1,6 @@
 # Go for Newton
 
-Version 1.2.2. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 1.3.0. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein.
 
@@ -59,7 +59,7 @@ You'll need Newton Internet Enabler 1.1 or 2.0 installed and a working Internet 
 1. Tap **Online**. The login slip suggests `igs.joyjoy.net`, port `6969`. Port `7777` also works. The slip remembers the last server, port and name you used. Tap **Servers** to pick IGS, the NNGS server at `go.gameplayer.club`, or **Default** (IGS as `guest`); your choice is saved as the server to use next time.
 2. Enter your IGS account name and password, or type `guest` with no password. Then tap **Connect**. The password field shows what you type, and the password is sent unencrypted, just as with any IGS telnet client. The game never saves the password.
 3. While you're online, the buttons change:
-   - **Players** lists who's open for a game (up to 18 names, with players marked ! listed first). Tap a name, then choose the size, time and colour, and the game sends the challenge.
+   - **Players** lists who's open for a game (up to 18 names, with players marked ! listed first). Tap a name, then choose the size, time and colour, and the game sends the challenge. The last three choices are handicap games, where you play Black with 2, 3 or 4 stones; once the game starts the Newton asks the server for the stones, and White moves first.
    - **Pass** passes, and becomes **Done** during scoring.
    - **Resign** resigns, after asking you to confirm.
    - **Log off** disconnects and brings back the local game you had before going online.
@@ -80,7 +80,7 @@ Not tested yet:
 
 - **IGS itself** with a registered account. IGS uses the same protocol, and guest login and the
   player list do work there.
-- **Handicap games.** The challenge menu only offers even games, but an opponent can set up a handicap.
+- **Handicap games**, added in 1.3.0: check that the stones land on the same points as on the server.
 - **Time running out**, and **adjourned games**.
 
 If something goes wrong online, **i > Prefs > Connection log** shows the last lines the server sent.
