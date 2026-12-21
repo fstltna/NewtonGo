@@ -18,7 +18,7 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.1.0");
+DefConst('kGoVersion, "1.1.1");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
 DefConst('kGoMaxUndo, 40);        // history depth (memory on 19x19)
@@ -1532,7 +1532,7 @@ DefConst('kGoBase, {
                 else if code = 5 then :NetNotice(rest, true)
                 else if code = 9 then :NetInfo(rest)
                 else if code = 15 then :NetGameLine(rest)
-                else if code = 20 then :NetGameOver(rest)
+                else if code = 20 then :NetScoreResult(rest)
                 else if code = 21 then :NetShout(rest)
                 else if code = 24 then :NetNotice(rest, true)
                 else if code = 27 then :NetWhoLine(rest);
@@ -1633,6 +1633,9 @@ DefConst('kGoBase, {
     begin
         if self.gNetQuiet then return nil;
         if StrLen(rest) = 0 or StrLen(rest) > 60 then return nil;
+        // don't let follow-up messages about a finished game hide its result
+        if self.gMode = 'over and (StrPos(rest, "{Game", 0)
+            or StrPos(rest, "resign", 0)) then return nil;
         if anyWords then return :SetStatus(rest);
         foreach w in kGoNoticeWords do
             if StrPos(rest, w, 0) then return :SetStatus(rest);
@@ -2013,13 +2016,41 @@ DefConst('kGoBase, {
         if self.gNetInGame and self.gMode = 'score then :NetGameOver(nil);
     end,
 
+    // "marisag2 (W:O): 7.5 to marisag3 (B:#): 1.0" -> a readable result
+    NetScoreResult: func(rest)
+    begin
+        local t, name1, name2, s1, s2, v1, v2, winner, msg;
+        t := :Tokens(rest);
+        // tokens: name1 W:O : score1 to name2 B:# : score2
+        if Length(t) < 9 then return :NetGameOver(rest);
+        name1 := t[0];
+        s1 := t[3];
+        name2 := t[5];
+        s2 := t[8];
+        v1 := :Halves(s1);
+        v2 := :Halves(s2);
+        if v1 > v2 then winner := name1 else winner := name2;
+        if StrEqual(winner, self.gNetName) then msg := "You win: "
+        else msg := winner && "wins: ";
+        msg := msg & name1 && s1 && "to" && name2 && s2;
+        :NetGameOver(msg);
+    end,
+
+    // "7.5" -> 15, "12" -> 24 (half points, to compare scores)
+    Halves: func(str)
+    begin
+        local v := :ToInt(str);
+        if not v then v := 0;
+        v := v * 2;
+        if StrPos(str, ".5", 0) then v := v + 1;
+        return v;
+    end,
+
     NetGameOver: func(msg)
     begin
-        if not self.gNetInGame then
-        begin
-            if msg then :SetStatus(msg);
-            return nil;
-        end;
+        // after a game ends the server may add more about it (NNGS words
+        // the loser of a scored game as resigning): keep the first result
+        if not self.gNetInGame then return nil;
         if not msg then msg := "Game over.";
         msg := :StripBraces(msg);
         self.gNetInGame := nil;

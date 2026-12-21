@@ -3,6 +3,12 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.1.1 (2026-12-20)
+
+- Online: a game that ends by scoring now shows the server's score as the result
+  (for example "You win: marisag2 7.5 to marisag3 1.0"). The "resigns" messages
+  NNGS sends after a scored game no longer replace it.
+
 ## 1.1.0 (2026-12-20)
 
 - Online play on IGS and NNGS servers through Newton Internet Enabler (1.1 or 2.0),
