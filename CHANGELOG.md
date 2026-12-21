@@ -3,6 +3,12 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.2.0 (2026-12-20)
+
+- Prefs in the i menu now opens a preferences slip: a Stone sound on/off
+  checkbox (remembered between sessions) and a Connection log button.
+- README: lists what's been tested online, and how done works in scoring.
+
 ## 1.1.2 (2026-12-20)
 
 - Online: the info line shows the game's komi, read from the server's games list

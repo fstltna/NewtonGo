@@ -1,6 +1,6 @@
 # Go for Newton
 
-Version 1.1.2. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 1.2.0. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein.
 
@@ -41,7 +41,10 @@ A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein
 
 ## Playing
 
-- Tap the **i** button in the lower left corner to see the version and contact details.
+- Tap the **i** button in the lower left corner for a menu:
+  - **About** shows the version and contact details.
+  - **Help** shows a short how-to-play note.
+  - **Prefs** opens the preferences: turn the stone sound on or off, and view the connection log (the last few lines from the server, useful when something goes wrong online).
 - Tap an intersection to place a stone. A small dot marks the last move.
 - **New** opens a menu where you pick the board size and whether you play the Newton or another person.
 - **Pass** passes your turn. During scoring this button changes to **Done**.
@@ -61,23 +64,25 @@ You'll need Newton Internet Enabler 1.1 or 2.0 installed and a working Internet 
    - **Log off** disconnects and brings back the local game you had before going online.
 4. When someone challenges you, a slip asks you to accept or decline. If you're already in a game, the challenge is declined automatically.
 5. Tap the board to play. The server has the final say: your stone only appears once the server echoes the move back. The info line shows both clocks, with byo-yomi stones left in brackets.
-6. After two passes, tap dead stones (the server confirms each one), then tap **Done**. The server's result appears in the status line.
+6. After two passes, tap dead stones (the server confirms each one), then tap **Done**. Marking or unmarking a group after someone has said done cancels it, so both players say done again. The server's result appears in the status line.
+7. The info line shows both clocks and the game's komi.
 
 For another NNGS server, enter its host and port. The protocol is nearly the same; the game sends both IGS's and NNGS's command for client mode.
 
-### Not tested yet
+### What's been tested
 
-I wrote the online code from the NIE documentation and from IGS's text protocol, without a live connection, so expect some fixes after the first real session. These parts are the most likely to need them:
+Online play has been tested on an NNGS server (go.gameplayer.club) from Einstein with NIE 2.0:
+registered login, the player list, challenges in both directions, moves both ways with clocks,
+komi and the stone sound, resigning, and scoring through to the final result.
 
-- **NIE connection setup** (`NetOpen`): this uses the same endpoint options as MailV, so it should be close, but it hasn't connected to IGS yet.
-- **IGS messages** the game looks for:
-  - the `Player:` line from `stats`, used to learn your name when you log in as a guest
-  - the `Removing @` lines during scoring
-  - the end-of-game messages: resigned, out of time, adjourned, and the `20` result lines
-  - the `****` line at the end of the `who` list
-- **Handicap stone placement**, in case an opponent sets up a handicap game. The challenge menu itself only offers even games.
+Not tested yet:
 
-The NTK Inspector, or a `Print` added to `NetLine`, will show the exact lines the server sends, which makes these easy to adjust.
+- **IGS itself** with a registered account. IGS uses the same protocol, and guest login and the
+  player list do work there.
+- **Handicap games.** The challenge menu only offers even games, but an opponent can set up a handicap.
+- **Time running out**, and **adjourned games**.
+
+If something goes wrong online, **i > Prefs > Connection log** shows the last lines the server sent.
 
 ## Notes on the Newton opponent
 

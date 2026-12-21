@@ -18,7 +18,7 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.1.2");
+DefConst('kGoVersion, "1.2.0");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
 DefConst('kGoMaxUndo, 40);        // history depth (memory on 19x19)
@@ -192,8 +192,7 @@ DefConst('kGoInfoButton, {
     // protoInfoButton's menu calls these
     DoInfoAbout: func() goBase:ShowAbout(),
     DoInfoHelp: func() goBase:ShowHelp(),
-    // no preferences yet: Prefs shows the connection log for testing
-    DoInfoPrefs: func() goBase:ShowLog()
+    DoInfoPrefs: func() goBase:ShowPrefs()
 });
 
 DefConst('kGoNewButton, {
@@ -299,6 +298,42 @@ DefConst('kGoChallengeParams, [
     [13, 5, 5, "B"], [9, 5, 5, "B"], [9, 5, 5, "W"]
 ]);
 
+// Preferences slip, opened from the i menu's Prefs item
+DefConst('kGoPrefsSlip, {
+    _proto: protoFloatNGo,
+    viewJustify: vjParentCenterH + vjParentCenterV,
+    viewBounds: {left: 0, top: 0, right: 220, bottom: 84},
+    viewQuitScript: func()
+    begin
+        goBase:PrefsApply();
+        goBase.gPrefsSlip := nil;
+        inherited:?viewQuitScript();
+    end,
+    stepChildren: [
+        {_proto: protoStaticText, text: "NewtonGo preferences",
+         viewFont: ROM_fontSystem10Bold,
+         viewBounds: {left: 8, top: 6, right: 210, bottom: 20}},
+        {_proto: protoCheckbox, text: "Stone sound",
+         viewBounds: {left: 8, top: 26, right: 200, bottom: 42},
+         viewSetupFormScript: func()
+         begin
+             self.viewValue := not goBase.gSoundOff;
+             inherited:?viewSetupFormScript();
+         end,
+         viewSetupDoneScript: func()
+         begin
+             inherited:?viewSetupDoneScript();
+             goBase.gSoundBox := self;
+         end},
+        {_proto: protoTextButton, text: "Connection log",
+         viewBounds: {left: 8, top: 56, right: 100, bottom: 72},
+         buttonClickScript: func() goBase:ShowLog()},
+        {_proto: protoTextButton, text: "OK",
+         viewBounds: {left: 150, top: 56, right: 190, bottom: 72},
+         buttonClickScript: func() if goBase.gPrefsSlip then goBase.gPrefsSlip:Close()}
+    ]
+});
+
 DefConst('kGoLoginField, {
     _proto: protoLabelInputLine,
     viewSetupDoneScript: func()
@@ -378,6 +413,7 @@ DefConst('kGoBase, {
         self.gThinking := nil;
         if self.gNetState then :NetStop(nil);
         if self.gLoginSlip then self.gLoginSlip:Close();
+        if self.gPrefsSlip then self.gPrefsSlip:Close();
         :SaveGame();
         self.statusView := nil;
         self.infoView := nil;
@@ -589,6 +625,25 @@ DefConst('kGoBase, {
 
     ShowAbout: func()
         GetRoot():Notify(kNotifyAlert, "Go", kGoAboutText),
+
+    ShowPrefs: func()
+    begin
+        local slip;
+        if self.gPrefsSlip then return nil;
+        slip := BuildContext(kGoPrefsSlip);
+        slip.goBase := self;
+        self.gPrefsSlip := slip;
+        slip:Open();
+    end,
+
+    // read the slip's settings (called when it closes) and save them
+    PrefsApply: func()
+    begin
+        if self.gSoundBox then
+            self.gSoundOff := not self.gSoundBox.viewValue;
+        self.gSoundBox := nil;
+        :SaveGame();
+    end,
 
     ShowHelp: func()
         GetRoot():Notify(kNotifyAlert, "Go", kGoHelpText),
@@ -1113,6 +1168,7 @@ DefConst('kGoBase, {
             local prefs := GetAppPrefs(kAppSymbol, Clone({savedGame: nil}));
             if g then prefs.savedGame := g;
             if self.gNetPrefs then prefs.netPrefs := self.gNetPrefs;
+            prefs.soundOff := self.gSoundOff;
             EntryChangeXmit(prefs, kAppSymbol);
         onexception |evt.ex| do
             nil;
@@ -1124,6 +1180,7 @@ DefConst('kGoBase, {
         try
             local prefs := GetAppPrefs(kAppSymbol, Clone({savedGame: nil}));
             if prefs.netPrefs then self.gNetPrefs := Clone(prefs.netPrefs);
+            self.gSoundOff := prefs.soundOff;
             ok := :RestoreSnapshot(prefs.savedGame);
         onexception |evt.ex| do
             ok := nil;
@@ -1956,6 +2013,7 @@ DefConst('kGoBase, {
     // the stone sound when a stone lands (follows the Newton's volume)
     StoneSound: func()
     begin
+        if self.gSoundOff then return nil;
         try
         begin
             PlaySound(kGoStoneSound);
