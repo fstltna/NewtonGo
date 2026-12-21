@@ -1491,7 +1491,7 @@ DefConst('kGoBase, {
         local base := self;
         local a1 := StrPos(rest, "<", 0);
         local a2 := StrPos(rest, ">", 0);
-        local acceptCmd, declineCmd, t, b1, b2;
+        local acceptCmd, declineCmd, t, b1, b2, colour;
         if not a1 or not a2 then return nil;
         acceptCmd := SubStr(rest, a1 + 1, a2 - a1 - 1);
         b1 := StrPos(rest, "<", a2);
@@ -1506,9 +1506,11 @@ DefConst('kGoBase, {
             if declineCmd then :NetSend(declineCmd);
             return nil;
         end;
+        colour := "White";
+        if StrEqual(t[2], "B") then colour := "Black";
         AsyncConfirm(t[1] && "wants a" && t[3] & "x" & t[3] && "game, "
                      & t[4] && "min + " & t[5] && "min byo-yomi. You play "
-                     & (if StrEqual(t[2], "B") then "Black" else "White") & ".",
+                     & colour & ".",
             [{value: 'accept, text: "Accept"}, {value: 'decline, text: "Decline"}],
             func(v)
             begin
@@ -1539,7 +1541,7 @@ DefConst('kGoBase, {
 
     NetWhoLine: func(rest)
     begin
-        local halves, pos, t, len, flags, name;
+        local halves, pos, t, len, flags, name, look;
         if not self.gNetWhoPending then return nil;
         if StrPos(rest, "****", 0) then return :NetShowWho();
         pos := StrPos(rest, "|", 0);
@@ -1555,18 +1557,20 @@ DefConst('kGoBase, {
                 name := t[len - 3];
                 flags := "";
                 for i := 0 to len - 4 do flags := flags & t[i];
+                // flags column: X = closed to matches, ! = looking for a game
+                look := nil;
+                if StrPos(flags, "!", 0) then look := true;
                 if not StrEqual(name, "Name") and not StrEqual(name, self.gNetName)
                    and not StrPos(flags, "X", 0) then
                     AddArraySlot(self.gNetWho,
-                        {name: name, rank: t[len - 1],
-                         looking: StrPos(flags, "!", 0) <> nil});
+                        {name: name, rank: t[len - 1], looking: look});
             end;
         end;
     end,
 
     NetShowWho: func()
     begin
-        local items, list, gb;
+        local items, list, gb, str;
         if not self.gNetWhoPending then return nil;
         self.gNetWhoPending := nil;
         if not self.newBtn then return nil;
@@ -1578,7 +1582,11 @@ DefConst('kGoBase, {
         if Length(list) = 0 then return :SetStatus("Nobody is open for a game right now.");
         items := Array(0, nil);
         foreach w in list do
-            AddArraySlot(items, w.name && w.rank & (if w.looking then " !" else ""));
+        begin
+            str := w.name && w.rank;
+            if w.looking then str := str & " !";
+            AddArraySlot(items, str);
+        end;
         :SetStatus("Pick a player (! = looking for a game).");
         self.gPopupKind := 'who;
         gb := self.newBtn:GlobalBox();
