@@ -50,7 +50,7 @@ A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein
 
 You'll need Newton Internet Enabler 1.1 or 2.0 installed and a working Internet setup (on a real 2100, or in an Einstein build that has networking).
 
-1. Tap **Online**. The login slip suggests `igs.joyjoy.net`, port `6969`. Port `7777` also works. The slip remembers the last server, port and name you used; tap **Defaults** to put the IGS settings back.
+1. Tap **Online**. The login slip suggests `igs.joyjoy.net`, port `6969`. Port `7777` also works. The slip remembers the last server, port and name you used. Tap **Servers** to pick IGS, the NNGS server at `go.gameplayer.club`, or **Default** (IGS as `guest`); your choice is saved as the server to use next time.
 2. Enter your IGS account name and password, or type `guest` with no password. Then tap **Connect**. The password field shows what you type, and the password is sent unencrypted, just as with any IGS telnet client. The game never saves the password.
 3. While you're online, the buttons change:
    - **Players** lists who's open for a game (up to 18 names, with players marked ! listed first). Tap a name, then choose the size, time and colour, and the game sends the challenge.
@@ -61,7 +61,7 @@ You'll need Newton Internet Enabler 1.1 or 2.0 installed and a working Internet 
 5. Tap the board to play. The server has the final say: your stone only appears once the server echoes the move back. The info line shows both clocks, with byo-yomi stones left in brackets.
 6. After two passes, tap dead stones (the server confirms each one), then tap **Done**. The server's result appears in the status line.
 
-For NNGS, enter that server's host and port instead. The protocol is the same.
+For another NNGS server, enter its host and port. The protocol is nearly the same; the game sends both IGS's and NNGS's command for client mode.
 
 ### Not tested yet
 

@@ -196,6 +196,19 @@ DefConst('kGoNoticeWords, ["declin", "accept", "match", "Match", "resign",
     "adjourn", "time", "disconnect", "left", "undo", "not open",
     "not logged", "Invalid", "invalid", "busy", "playing"]);
 
+// the Servers menu in the login slip: [menu text, host, port, name]
+// (a nil name keeps whatever name is in the slip)
+DefConst('kGoServerItems, [
+    "IGS  (igs.joyjoy.net 6969)",
+    "NNGS  (go.gameplayer.club 6969)",
+    "Default  (IGS as guest)"
+]);
+DefConst('kGoServers, [
+    ["igs.joyjoy.net", "6969", nil],
+    ["go.gameplayer.club", "6969", nil],
+    ["igs.joyjoy.net", "6969", "guest"]
+]);
+
 DefConst('kGoChallengeItems, [
     "19x19, 10 min, I play Black",
     "19x19, 10 min, I play White",
@@ -243,9 +256,9 @@ DefConst('kGoLoginSlip, {
         {_proto: protoTextButton, text: "Connect",
          viewBounds: {left: 8, top: 124, right: 70, bottom: 140},
          buttonClickScript: func() goBase:LoginConnect()},
-        {_proto: protoTextButton, text: "Defaults",
+        {_proto: protoTextButton, text: "Servers",
          viewBounds: {left: 78, top: 124, right: 140, bottom: 140},
-         buttonClickScript: func() goBase:LoginDefaults()}
+         buttonClickScript: func() goBase:LoginServers(self)}
     ]
 });
 
@@ -516,6 +529,7 @@ DefConst('kGoBase, {
     pickActionScript: func(index)
     begin
         if self.gPopupKind = 'who then return :NetPickPlayer(index);
+        if self.gPopupKind = 'servers then return :LoginPickServer(index);
         if self.gPopupKind = 'challenge then return :NetChallenge(index);
         :NewGame(kGoNewSizes[index], index mod 2 = 0);
         :UpdateUI();
@@ -1071,22 +1085,35 @@ DefConst('kGoBase, {
     DefaultNetPrefs: func()
         {host: "igs.joyjoy.net", port: "6969", name: "guest"},
 
-    // put the standard IGS settings back into the slip (and forget the
-    // saved ones; the new values are saved when you tap Connect)
-    LoginDefaults: func()
+    LoginServers: func(btn)
     begin
-        local d := :DefaultNetPrefs();
+        local gb := btn:GlobalBox();
+        self.gPopupKind := 'servers;
+        DoPopup(kGoServerItems, gb.left, gb.bottom, self);
+    end,
+
+    // fill the slip with the chosen server and save it as the one to use
+    LoginPickServer: func(index)
+    begin
+        local srv := kGoServers[index];
+        local name := srv[2];
         local f;
-        self.gNetPrefs := d;
+        if not name then name := :Trim(:FieldText('name));
+        if StrLen(name) = 0 then name := "guest";
+        self.gNetPrefs := {host: srv[0], port: srv[1], name: name};
         foreach key in ['host, 'port, 'name, 'pass] do
         begin
             f := self.gLoginFields.(key);
             if f and f.entryLine then
             begin
-                if key = 'pass then SetValue(f.entryLine, 'text, "")
-                else SetValue(f.entryLine, 'text, d.(key));
+                if key = 'pass then
+                begin
+                    if srv[2] then SetValue(f.entryLine, 'text, "");
+                end
+                else SetValue(f.entryLine, 'text, self.gNetPrefs.(key));
             end;
         end;
+        :SaveGame();
     end,
 
     InitLoginField: func(f)
@@ -1301,7 +1328,8 @@ DefConst('kGoBase, {
         // log in (the server reads these lines in order)
         :NetSend(self.gNetLogin);
         if StrLen(self.gNetPass) > 0 then :NetSend(self.gNetPass);
-        :NetSend("toggle client true");
+        :NetSend("toggle client true");     // IGS
+        :NetSend("set client TRUE");        // NNGS
         :NetSend("stats");
         self.gNetPass := nil;
         :SetStatus("Logged in. Tap Players to find an opponent.");
@@ -1545,6 +1573,7 @@ DefConst('kGoBase, {
     begin
         if self.gNetClientOK or self.gNetState <> 'connected then return nil;
         :NetSend("toggle client true");
+        :NetSend("set client TRUE");
         :NetSend("stats");
     end,
 
