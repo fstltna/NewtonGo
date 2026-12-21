@@ -1,2 +1,91 @@
-# NewtonGo
-A Go game for the Apple Newton
+# Go for Newton
+
+A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein.
+
+- 9x9, 13x13 and 19x19 boards
+- Play two-player on one Newton, or play Black against the Newton (White)
+- Captures, no suicide, simple ko. The game ends when both players pass in a row.
+- Area (Chinese) scoring with 7.5 komi. After the second pass, tap any dead groups, then tap **Done**.
+- Undo goes back up to 40 moves. In a game against the Newton, Undo also takes back the Newton's reply.
+- The game is saved when you close the app and comes back when you open it again.
+- The screen rotates.
+- **Online play** on IGS (Pandanet), or on any NNGS-style server, through Newton Internet Enabler.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `GoGame.f` | The whole game as one NTK text file, with Mac (CR) line endings, ready for NTK |
+| `GoGame.ns` | The same source with Unix line endings, for reading or for git |
+
+## Building with NTK 1.6.4
+
+1. In NTK, choose **File > New Project**, then open **Project > Settings**:
+   - Application Name: `Go`
+   - Application Symbol: `Go:fstltna` (any `Name:Signature` you own will work)
+   - Platform: `Newton 2.1`
+2. Add `GoGame.f` to the project with **Project > Add File**.
+3. Make a new layout with **File > New Layout**. Draw one plain **clView** of any size as the base view, then save it as `Go.lyt` and add it to the project.
+4. Choose **Project > Mark as Main** (or the equivalent in your NTK version) with `Go.lyt` selected.
+5. Make sure `GoGame.f` is listed **above** `Go.lyt` in the project window, so it is processed first. If it isn't, select it and use **Project > Process Earlier**.
+6. Add the NTK definitions file from the **Newton Internet Enabler developer kit** to the project, above `GoGame.f`. The online code uses its `kTCP`, `kGetEndpointConfigOptions`, `kTCPConnectOptions` and `kHostAddrToNum`, so the project won't build without it.
+7. Open `Go.lyt` and select the base clView. In the Browser, add an **afterScript** slot (Specific > afterScript) with this one line:
+
+   ```
+   foreach slot, val in kGoBase do thisView.(slot) := val;
+   ```
+
+   This copies every slot from the template into the base view when the project builds. That includes the view class, the methods and the child views, so you don't need to draw anything else in the layout.
+8. Choose **Project > Build Package**, then download the package to Einstein or to the 2100.
+
+## Playing
+
+- Tap the **i** button in the lower left corner to see the version and contact details.
+- Tap an intersection to place a stone. A small dot marks the last move.
+- **New** opens a menu where you pick the board size and whether you play the Newton or another person.
+- **Pass** passes your turn. During scoring this button changes to **Done**.
+- **Undo** takes back moves. Using it during scoring cancels the scoring and returns to the game.
+- When scoring, tap a group to mark it dead (a grey X appears) and tap it again to unmark it. Then tap **Done**. Small squares show each side's territory.
+
+## Playing online
+
+You'll need Newton Internet Enabler installed and a working Internet setup (on a real 2100, or in an Einstein build that has networking).
+
+1. Tap **Online**. The login slip suggests `igs.joyjoy.net`, port `6969`. Port `7777` also works.
+2. Enter your IGS account name and password, or type `guest` with no password. Then tap **Connect**. The password field shows what you type, and the password is sent unencrypted, just as with any IGS telnet client. The game never saves the password.
+3. While you're online, the buttons change:
+   - **Players** lists who's open for a game (up to 18 names, with players marked ! listed first). Tap a name, then choose the size, time and colour, and the game sends the challenge.
+   - **Pass** passes, and becomes **Done** during scoring.
+   - **Resign** resigns, after asking you to confirm.
+   - **Log off** disconnects and brings back the local game you had before going online.
+4. When someone challenges you, a slip asks you to accept or decline. If you're already in a game, the challenge is declined automatically.
+5. Tap the board to play. The server has the final say: your stone only appears once the server echoes the move back. The info line shows both clocks, with byo-yomi stones left in brackets.
+6. After two passes, tap dead stones (the server confirms each one), then tap **Done**. The server's result appears in the status line.
+
+For NNGS, enter that server's host and port instead. The protocol is the same.
+
+### Not tested yet
+
+I wrote the online code from the NIE documentation and from IGS's text protocol, without a live connection, so expect some fixes after the first real session. These parts are the most likely to need them:
+
+- **NIE connection setup** (`NetOpen`): this follows the NIE helper calls from Apple's Internet Enabler documentation.
+- **IGS messages** the game looks for:
+  - the `Player:` line from `stats`, used to learn your name when you log in as a guest
+  - the `Removing @` lines during scoring
+  - the end-of-game messages: resigned, out of time, adjourned, and the `20` result lines
+  - the `****` line at the end of the `who` list
+- **Handicap stone placement**, in case an opponent sets up a handicap game. The challenge menu itself only offers even games.
+
+The NTK Inspector, or a `Print` added to `NetLine`, will show the exact lines the server sends, which makes these easy to adjust.
+
+## Notes on the Newton opponent
+
+The Newton plays using simple rules rather than looking ahead. It captures, saves its groups from atari, puts your groups in atari, avoids self-atari and leaves its own eyes empty. It passes when it has nothing useful left to play. It gives beginners a fair game on 9x9 but is easy to beat on 19x19. Expect it to think noticeably longer on 19x19 than on 9x9.
+
+## If NTK reports an error
+
+- **Undefined constant `ROM_fontSystem9` or `ROM_fontSystem10Bold`:** replace it with
+  `{family: 'espy, face: 0, size: 9}` or `{family: 'espy, face: 1, size: 10}`.
+- **Undefined `vfLtGray` or `vfGray`:** replace it with `vfWhite` (plainer, but it works).
+- **The About text shows as one long line:** replace each `\n` in `kGoAboutText` with `\u000D\u`.
+- **Undefined `goBase` (warning):** this is expected and harmless. Child views find `goBase` at run time through their parent.
