@@ -3,6 +3,12 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.2.2 (2026-12-21)
+
+- Icon as a Mac resource file (`icon/NewtonGo Icons`, with its BasiliskII
+  `.rsrc` and `.finf` entries) that NTK's Project Settings can use: PICT 128
+  "NewtonGo icon" and its mask, PICT 129 "NewtonGo icon!".
+
 ## 1.2.1 (2026-12-20)
 
 - Extras icon: a 32x32 black-and-white picture of a black and a white stone on
