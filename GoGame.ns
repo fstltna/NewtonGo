@@ -2018,6 +2018,7 @@ DefConst('kGoBase, {
             return nil;
         end;
         if not msg then msg := "Game over.";
+        msg := :StripBraces(msg);
         self.gNetInGame := nil;
         self.gMode := 'over;
         self.gResult := msg;
@@ -2106,6 +2107,16 @@ DefConst('kGoBase, {
             else if start < 0 then start := i;
         end;
         return out;
+    end,
+
+    // "{Game 2: a vs b : Black resigns.}" -> "Game 2: a vs b : Black resigns."
+    StripBraces: func(s)
+    begin
+        local t := :Trim(s);
+        local n := StrLen(t);
+        if n >= 2 and t[0] = ${ and t[n - 1] = $} then
+            return :Trim(SubStr(t, 1, n - 2));
+        return t;
     end,
 
     Trim: func(s)
