@@ -28,15 +28,14 @@ A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein
 3. Make a new layout with **File > New Layout**. Draw one plain **clView** of any size as the base view, then save it as `Go.lyt` and add it to the project.
 4. Choose **Project > Mark as Main** (or the equivalent in your NTK version) with `Go.lyt` selected.
 5. Make sure `GoGame.f` is listed **above** `Go.lyt` in the project window, so it is processed first. If it isn't, select it and use **Project > Process Earlier**.
-6. Add the NTK definitions file from the **Newton Internet Enabler developer kit** to the project, above `GoGame.f`. The online code uses its `kTCP`, `kGetEndpointConfigOptions`, `kTCPConnectOptions` and `kHostAddrToNum`, so the project won't build without it.
-7. Open `Go.lyt` and select the base clView. In the Browser, add an **afterScript** slot (Specific > afterScript) with this one line:
+6. Open `Go.lyt` and select the base clView. In the Browser, add an **afterScript** slot (Specific > afterScript) with this one line:
 
    ```
    foreach slot, val in kGoBase do thisView.(slot) := val;
    ```
 
    This copies every slot from the template into the base view when the project builds. That includes the view class, the methods and the child views, so you don't need to draw anything else in the layout.
-8. Choose **Project > Build Package**, then download the package to Einstein or to the 2100.
+7. Choose **Project > Build Package**, then download the package to Einstein or to the 2100.
 
 ## Playing
 
@@ -49,7 +48,7 @@ A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein
 
 ## Playing online
 
-You'll need Newton Internet Enabler installed and a working Internet setup (on a real 2100, or in an Einstein build that has networking).
+You'll need Newton Internet Enabler 1.1 or 2.0 installed and a working Internet setup (on a real 2100, or in an Einstein build that has networking).
 
 1. Tap **Online**. The login slip suggests `igs.joyjoy.net`, port `6969`. Port `7777` also works.
 2. Enter your IGS account name and password, or type `guest` with no password. Then tap **Connect**. The password field shows what you type, and the password is sent unencrypted, just as with any IGS telnet client. The game never saves the password.
@@ -68,7 +67,7 @@ For NNGS, enter that server's host and port instead. The protocol is the same.
 
 I wrote the online code from the NIE documentation and from IGS's text protocol, without a live connection, so expect some fixes after the first real session. These parts are the most likely to need them:
 
-- **NIE connection setup** (`NetOpen`): this follows the NIE helper calls from Apple's Internet Enabler documentation.
+- **NIE connection setup** (`NetOpen`): this uses the same endpoint options as MailV, so it should be close, but it hasn't connected to IGS yet.
 - **IGS messages** the game looks for:
   - the `Player:` line from `stats`, used to learn your name when you log in as a guest
   - the `Removing @` lines during scoring
