@@ -73,7 +73,7 @@ DefConst('kGoBoardTemplate, {
     viewSetupFormScript: func()
     begin
         local L := goBase:Layout();
-        self.viewBounds := RelBounds(L.bx, L.by, L.bs, L.bs);
+        self.viewBounds := RelBounds(L.boardX, L.boardY, L.boardS, L.boardS);
     end,
     viewSetupDoneScript: func() goBase.boardView := self,
     viewDrawScript: func() goBase:DrawBoard(self),
@@ -291,7 +291,7 @@ DefConst('kGoBase, {
         local w := vb.right - vb.left;
         local h := vb.bottom - vb.top;
         local s := Min(w - 8, h - 22 - 16 - 30);
-        return {w: w, h: h, statusTop: 4, bx: (w - s) div 2, by: 22, bs: s,
+        return {w: w, h: h, statusTop: 4, boardX: (w - s) div 2, boardY: 22, boardS: s,
                 infoTop: 22 + s + 3, btnTop: h - 24};
     end,
 
