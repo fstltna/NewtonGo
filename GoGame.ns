@@ -1112,6 +1112,7 @@ DefConst('kGoBase, {
         self.gNetColor := 1;
         self.gNetLink := nil;
         self.gNetLinkUp := nil;
+        self.gNetClientOK := nil;
         self.gNetEp := nil;
         self.gNetClosing := nil;
         self.gNetQueue := Array(0, nil);
@@ -1396,6 +1397,7 @@ DefConst('kGoBase, {
             sp := StrPos(s, " ", 0);
             if sp and sp > 0 and :IsDigits(SubStr(s, 0, sp)) then
             begin
+                self.gNetClientOK := true;     // server is in client mode
                 code := :ToInt(SubStr(s, 0, sp));
                 rest := SubStr(s, sp + 1, StrLen(s) - sp - 1);
                 if code = 1 then :NetPrompt(:ToInt(rest))
@@ -1511,6 +1513,16 @@ DefConst('kGoBase, {
     NetLoginSettled: func()
     begin
         self.gNetQuiet := nil;
+        :NetEnsureClientMode();
+    end,
+
+    // If no numbered line has arrived, client mode isn't on (e.g. the
+    // server read "toggle client true" as a password): ask again.
+    NetEnsureClientMode: func()
+    begin
+        if self.gNetClientOK or self.gNetState <> 'connected then return nil;
+        :NetSend("toggle client true");
+        :NetSend("stats");
     end,
 
     NetShout: func(rest)
@@ -1569,6 +1581,7 @@ DefConst('kGoBase, {
     begin
         if self.gNetState <> 'connected then return nil;
         if self.gNetInGame then return :SetStatus("Finish this game first.");
+        :NetEnsureClientMode();
         self.gNetWho := Array(0, nil);
         self.gNetWhoPending := true;
         :SetStatus("Getting the list of players...");
