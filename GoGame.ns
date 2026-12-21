@@ -44,7 +44,7 @@ DefConst('kGoStatusTemplate, {
     _proto: protoStaticText,
     text: "",
     viewFont: ROM_fontSystem10Bold,
-    viewJustify: vjCenterH,
+    viewJustify: vjCenterH + oneLineOnly,
     viewSetupFormScript: func()
     begin
         local L := goBase:Layout();
@@ -1381,6 +1381,7 @@ DefConst('kGoBase, {
         local sp, code, rest;
         try
         begin
+            s := :CleanLine(s);
             sp := StrPos(s, " ", 0);
             if sp and sp > 0 and :IsDigits(SubStr(s, 0, sp)) then
             begin
@@ -1443,7 +1444,9 @@ DefConst('kGoBase, {
             or StrPos(rest, "run out of time", 0) or StrPos(rest, "adjourned", 0)
             or StrPos(rest, "forfeit", 0)) then
             return :NetGameOver(rest);
-        if StrLen(rest) > 0 and StrLen(rest) < 90 then :SetStatus(rest);
+        // short notices only (declines, accepts, errors); long server
+        // text such as the login banner would wrap and be cut off
+        if StrLen(rest) > 0 and StrLen(rest) <= 56 then :SetStatus(rest);
     end,
 
     NetShout: func(rest)
@@ -1831,6 +1834,24 @@ DefConst('kGoBase, {
         num := :ToInt(SubStr(c, 1, StrLen(c) - 1));
         if not x or not num or x >= n or num < 1 or num > n then return nil;
         return (n - num) * n + x;
+    end,
+
+    // control characters (and anything the Newton can't draw) become
+    // spaces, then leading/trailing spaces are trimmed
+    CleanLine: func(s)
+    begin
+        local out, c, clean;
+        clean := true;
+        for i := 0 to StrLen(s) - 1 do
+            if s[i] < $  or s[i] > $~ then clean := nil;
+        if clean then return :Trim(s);
+        out := Clone(s);
+        for i := 0 to StrLen(out) - 1 do
+        begin
+            c := out[i];
+            if c < $  or c > $~ then out[i] := $ ;
+        end;
+        return :Trim(out);
     end,
 
     // split on spaces, tabs and parentheses
