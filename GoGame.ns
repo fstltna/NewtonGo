@@ -692,7 +692,7 @@ DefConst('kGoBase, {
             self.gThinking := true;
             :UpdateUI();
             RefreshViews();
-            AddDelayedSend(self, 'AIMove, [], 150);
+            AddDelayedSend(self, 'AIMove, [], 400);
         end;
     end,
 
@@ -1844,10 +1844,17 @@ DefConst('kGoBase, {
         :StoneSound();
     end,
 
-    // a click when a stone lands (follows the Newton's volume setting)
+    // a click when a stone lands (follows the Newton's volume setting).
+    // Played to the end before going on, so clicks never overlap: starting
+    // a sound while another is still playing can stop later ones playing.
     StoneSound: func()
     begin
-        try PlaySound(ROM_click); onexception |evt.ex| do nil;
+        try
+        begin
+            if GlobalFnExists('PlaySoundSync) then PlaySoundSync(ROM_click)
+            else PlaySound(ROM_click);
+        end
+        onexception |evt.ex| do nil;
     end,
 
     PlaceHandicap: func(h)
