@@ -3,6 +3,16 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.4.0 (2026-12-21)
+
+- Offline handicap games: after choosing a game under New, a second menu asks
+  for a handicap (2 to 9 stones; up to 5 on 9x9). Black's stones go on the usual
+  points, White moves first (the Newton plays at once in a game against it), and
+  komi is 0.5. The info line and scoring use each game's own komi, and the saved
+  game remembers it.
+- Online handicap games confirmed on NNGS for all three challenge choices and for
+  larger handicaps set by the opponent.
+
 ## 1.3.2 (2026-12-21)
 
 - Online: when the server changes the komi during a game (NNGS sets it to 0.5

@@ -18,9 +18,10 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.3.2");
+DefConst('kGoVersion, "1.4.0");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
+DefConst('kGoHandicapKomiHalves, 1);   // 0.5 komi in handicap games
 DefConst('kGoMaxUndo, 40);        // history depth (memory on 19x19)
 
 DefConst('kGoBoardStyle, {penSize: 1, penPattern: vfBlack, fillPattern: vfLtGray});
@@ -38,6 +39,12 @@ DefConst('kGoNewItems, [
     "19x19 - 2 players"
 ]);
 DefConst('kGoNewSizes, [9, 9, 13, 13, 19, 19]);
+
+// second menu after New: handicap stones for Black (9x9 stops at 5)
+DefConst('kGoHandicapItems, ["No handicap", "2 stones", "3 stones",
+    "4 stones", "5 stones", "6 stones", "7 stones", "8 stones", "9 stones"]);
+DefConst('kGoHandicapItems9, ["No handicap", "2 stones", "3 stones",
+    "4 stones", "5 stones"]);
 
 // ---------------------------------------------------------------------
 //  Child view templates
@@ -474,6 +481,7 @@ DefConst('kGoBase, {
         self.gResult := nil;
         self.gMsg := nil;
         self.gThinking := nil;
+        self.gKomiHalves := kGoKomiHalves;
         :InitTables();
     end,
 
@@ -667,11 +675,42 @@ DefConst('kGoBase, {
         if self.gPopupKind = 'who then return :NetPickPlayer(index);
         if self.gPopupKind = 'servers then return :LoginPickServer(index);
         if self.gPopupKind = 'challenge then return :NetChallenge(index);
-        :NewGame(kGoNewSizes[index], index mod 2 = 0);
-        :UpdateUI();
+        if self.gPopupKind = 'handicap then return :StartHandicapGame(index);
+        // New menu: remember the choice, then ask about a handicap
+        self.gNewSize := kGoNewSizes[index];
+        self.gNewVs := index mod 2 = 0;
+        :AskHandicap();
     end,
 
     pickCanceledScript: func() nil,
+
+    AskHandicap: func()
+    begin
+        local items := kGoHandicapItems;
+        local gb;
+        if self.gNewSize = 9 then items := kGoHandicapItems9;
+        self.gPopupKind := 'handicap;
+        if self.newBtn then gb := self.newBtn:GlobalBox()
+        else gb := {left: 10, top: 200};
+        DoPopup(items, gb.left, Max(0, gb.top - 14 * Length(items)), self);
+    end,
+
+    // index 0 = no handicap, otherwise index + 1 stones
+    StartHandicapGame: func(index)
+    begin
+        local h := 0;
+        if index > 0 then h := index + 1;
+        :NewGame(self.gNewSize, self.gNewVs);
+        if h >= 2 then
+        begin
+            :PlaceHandicap(h);
+            self.gKomiHalves := kGoHandicapKomiHalves;
+            self.gToMove := 2;                 // White moves first
+            self.gMsg := "Handicap" && h & ". White to play.";
+        end;
+        :UpdateUI();
+        :MaybeScheduleAI();                    // the Newton (White) starts
+    end,
 
     DoPass: func()
     begin
@@ -801,7 +840,10 @@ DefConst('kGoBase, {
             end;
         end;
         local bH := bPts * 2;
-        local wH := wPts * 2 + kGoKomiHalves;
+        local komi := self.gKomiHalves;
+        local wH;
+        if not komi then komi := kGoKomiHalves;
+        wH := wPts * 2 + komi;
         local res := "B " & :HalfStr(bH) & ", W " & :HalfStr(wH) & ": ";
         if bH > wH then res := res & "Black wins by " & :HalfStr(bH - wH)
         else res := res & "White wins by " & :HalfStr(wH - bH);
@@ -1011,7 +1053,8 @@ DefConst('kGoBase, {
             info := "Captured  B:" && self.gCaps[1] && " W:" && self.gCaps[2]
                     && "  " & self.gN & "x" & self.gN;
             if self.gVs then info := info && " vs Newton" else info := info && " 2 players";
-            info := info && " komi 7.5";
+            if self.gKomiHalves then info := info && " komi" && :HalfStr(self.gKomiHalves)
+            else info := info && " komi 7.5";
         end;
         if self.infoView then SetValue(self.infoView, 'text, info);
     end,
@@ -1145,7 +1188,7 @@ DefConst('kGoBase, {
     GameSnapshot: func()
         {n: self.gN, board: self.gBoard, toMove: self.gToMove,
          caps: Clone(self.gCaps), ko: self.gKo, passes: self.gPasses,
-         vs: self.gVs, last: self.gLast},
+         vs: self.gVs, last: self.gLast, komi: self.gKomiHalves},
 
     RestoreSnapshot: func(g)
     begin
@@ -1158,6 +1201,7 @@ DefConst('kGoBase, {
         self.gKo := g.ko;
         self.gPasses := g.passes;
         self.gLast := g.last;
+        if g.komi then self.gKomiHalves := g.komi;
         if self.gPasses >= 2 then self.gPasses := 0;
         return true;
     end,

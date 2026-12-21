@@ -1,6 +1,6 @@
 # Go for Newton
 
-Version 1.3.2. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 1.4.0. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein.
 
@@ -47,7 +47,7 @@ A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein
   - **Help** shows a short how-to-play note.
   - **Prefs** opens the preferences: turn the stone sound on or off, and view the connection log (the last few lines from the server, useful when something goes wrong online).
 - Tap an intersection to place a stone. A small dot marks the last move.
-- **New** opens a menu where you pick the board size and whether you play the Newton or another person.
+- **New** opens a menu where you pick the board size and whether you play the Newton or another person, then a second menu for a handicap: 2 to 9 stones for Black (up to 5 on 9x9). In a handicap game White moves first and komi is 0.5.
 - **Pass** passes your turn. During scoring this button changes to **Done**.
 - **Undo** takes back moves. Using it during scoring cancels the scoring and returns to the game.
 - When scoring, tap a group to mark it dead (a grey X appears) and tap it again to unmark it. Then tap **Done**. Small squares show each side's territory.
@@ -74,13 +74,12 @@ For another NNGS server, enter its host and port. The protocol is nearly the sam
 
 Online play has been tested on an NNGS server (go.gameplayer.club) from Einstein with NIE 2.0:
 registered login, the player list, challenges in both directions, moves both ways with clocks,
-komi and the stone sound, resigning, and scoring through to the final result.
+komi and the stone sound, resigning, scoring through to the final result, and handicap games (all three challenge choices, and larger handicaps set by the opponent).
 
 Not tested yet:
 
 - **IGS itself** with a registered account. IGS uses the same protocol, and guest login and the
   player list do work there.
-- **Handicap games beyond 2 stones on 9x9.** 2 stones on 9x9 are confirmed to match the server; 13x13, 19x19 and larger handicaps haven't been checked yet.
 - **Time running out**, and **adjourned games**.
 
 If something goes wrong online, **i > Prefs > Connection log** shows the last lines the server sent.
