@@ -1398,12 +1398,12 @@ DefConst('kGoBase, {
                 code := :ToInt(SubStr(s, 0, sp));
                 rest := SubStr(s, sp + 1, StrLen(s) - sp - 1);
                 if code = 1 then :NetPrompt(:ToInt(rest))
-                else if code = 5 then :SetStatus(rest)
+                else if code = 5 then :NetNotice(rest, true)
                 else if code = 9 then :NetInfo(rest)
                 else if code = 15 then :NetGameLine(rest)
                 else if code = 20 then :NetGameOver(rest)
                 else if code = 21 then :NetShout(rest)
-                else if code = 24 then :SetStatus(rest)
+                else if code = 24 then :NetNotice(rest, true)
                 else if code = 27 then :NetWhoLine(rest);
             end;
         end
@@ -1455,10 +1455,18 @@ DefConst('kGoBase, {
             or StrPos(rest, "run out of time", 0) or StrPos(rest, "adjourned", 0)
             or StrPos(rest, "forfeit", 0)) then
             return :NetGameOver(rest);
-        // Only show notices about matches and games, and nothing during
-        // login: the server's welcome text arrives as many short lines.
+        :NetNotice(rest, nil);
+    end,
+
+    // Show a server message in the status line.  Nothing is shown during
+    // login (the server's welcome text arrives as many short lines).
+    // Errors and tells (anyWords) are shown if short; other notices only
+    // if they mention matches or games.
+    NetNotice: func(rest, anyWords)
+    begin
         if self.gNetQuiet then return nil;
         if StrLen(rest) = 0 or StrLen(rest) > 60 then return nil;
+        if anyWords then return :SetStatus(rest);
         foreach w in kGoNoticeWords do
             if StrPos(rest, w, 0) then return :SetStatus(rest);
     end,
