@@ -1,5 +1,7 @@
 # Go for Newton
 
+Version 1.1.0. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
 A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein.
 
 - 9x9, 13x13 and 19x19 boards

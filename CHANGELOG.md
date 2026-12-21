@@ -1,0 +1,20 @@
+# NewtonGo changelog
+
+The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
+When you build a release, set the same number in NTK's Project Settings.
+
+## 1.1.0 (2026-12-20)
+
+- Online play on IGS and NNGS servers through Newton Internet Enabler (1.1 or 2.0),
+  tested against an NNGS server: login with a registered account, player list,
+  accepting challenges, moves both ways with clocks, passing and marking dead
+  stones, and resigning.
+- Login slip with a Servers menu: IGS, go.gameplayer.club (NNGS) and Default.
+- NIE endpoint set up the same way as MailV, so no NIE developer kit is needed.
+- Stone sound when a stone is placed, in local and online games.
+- Info button menu: About, Help, and Prefs (shows the connection log while testing).
+
+## 1.0 (2026-12-20)
+
+- First version: 9x9, 13x13 and 19x19 boards, two players or against the Newton,
+  captures, ko, area scoring with 7.5 komi, undo, game saved on close.
