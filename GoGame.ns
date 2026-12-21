@@ -493,6 +493,7 @@ DefConst('kGoBase, {
         self.gPasses := 0;
         self.gLast := p;
         self.gToMove := 3 - self.gToMove;
+        :StoneSound();
         :UpdateUI();
         :MaybeScheduleAI();
         return true;
@@ -1840,6 +1841,13 @@ DefConst('kGoBase, {
         self.gPasses := 0;
         self.gKo := nil;
         self.gToMove := opp;
+        :StoneSound();
+    end,
+
+    // a click when a stone lands (follows the Newton's volume setting)
+    StoneSound: func()
+    begin
+        try PlaySound(ROM_click); onexception |evt.ex| do nil;
     end,
 
     PlaceHandicap: func(h)
