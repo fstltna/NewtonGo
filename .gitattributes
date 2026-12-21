@@ -1,2 +1,3 @@
 *.f -text
 *.f binary
+*.pict binary

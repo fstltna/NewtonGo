@@ -1,6 +1,6 @@
 # Go for Newton
 
-Version 1.2.0. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 1.2.1. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein.
 
@@ -37,7 +37,8 @@ A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein
    ```
 
    This copies every slot from the template into the base view when the project builds. That includes the view class, the methods and the child views, so you don't need to draw anything else in the layout.
-7. Choose **Project > Build Package**, then download the package to Einstein or to the 2100.
+7. For the Extras icon, open `icon/NewtonGo-icon.pict` on the Mac (SimpleText or a paint program), copy the picture, and paste it into the **Icon** box in NTK's Project Settings. `icon/NewtonGo-icon.png` is the same 32x32 picture.
+8. Choose **Project > Build Package**, then download the package to Einstein or to the 2100.
 
 ## Playing
 

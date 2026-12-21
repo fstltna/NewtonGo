@@ -3,6 +3,11 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.2.1 (2026-12-20)
+
+- Extras icon: a 32x32 black-and-white picture of a black and a white stone on
+  the board, in `icon/` (PICT for NTK, PNG to view).
+
 ## 1.2.0 (2026-12-20)
 
 - Prefs in the i menu now opens a preferences slip: a Stone sound on/off
