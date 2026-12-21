@@ -3,6 +3,11 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.1.2 (2026-12-20)
+
+- Online: the info line shows the game's komi, read from the server's games list
+  when a game starts. The info line is now kept to one line.
+
 ## 1.1.1 (2026-12-20)
 
 - Online: a game that ends by scoring now shows the server's score as the result

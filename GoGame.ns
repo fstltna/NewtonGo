@@ -18,7 +18,7 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.1.1");
+DefConst('kGoVersion, "1.1.2");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
 DefConst('kGoMaxUndo, 40);        // history depth (memory on 19x19)
@@ -60,7 +60,7 @@ DefConst('kGoInfoTemplate, {
     _proto: protoStaticText,
     text: "",
     viewFont: ROM_fontSystem9,
-    viewJustify: vjCenterH,
+    viewJustify: vjCenterH + oneLineOnly,
     viewSetupFormScript: func()
     begin
         local L := goBase:Layout();
@@ -939,9 +939,12 @@ DefConst('kGoBase, {
     begin
         local info;
         if self.gNetOnline and self.gNetClock and self.gMode <> 'lobby then
+        begin
             info := "W" && self.gNetWhite && :ClockStr(self.gNetClock.wTime, self.gNetClock.wByo)
                     && "  B" && self.gNetBlack
-                    && :ClockStr(self.gNetClock.bTime, self.gNetClock.bByo)
+                    && :ClockStr(self.gNetClock.bTime, self.gNetClock.bByo);
+            if self.gNetKomi then info := info && " komi" && self.gNetKomi;
+        end
         else if self.gNetOnline then
             info := "Connected to" && self.gNetHost
         else
@@ -1531,6 +1534,7 @@ DefConst('kGoBase, {
                 if code = 1 then :NetPrompt(:ToInt(rest))
                 else if code = 5 then :NetNotice(rest, true)
                 else if code = 9 then :NetInfo(rest)
+                else if code = 7 then :NetGamesLine(rest)
                 else if code = 15 then :NetGameLine(rest)
                 else if code = 20 then :NetScoreResult(rest)
                 else if code = 21 then :NetShout(rest)
@@ -1808,6 +1812,31 @@ DefConst('kGoBase, {
         self.gNetWhite := "";
         self.gNetBlack := "";
         self.gNetSent := nil;
+        self.gNetKomi := nil;
+    end,
+
+    // games list line, e.g.
+    // "[ 5]  ab [ 3k*] vs. cd [ 4k*] ( 52   19  0  6.5 10  I) ( 2)"
+    // the first (...) after "vs." holds: moves size handicap komi byo flags
+    NetGamesLine: func(rest)
+    begin
+        local b, vs, p1, p2, t;
+        if not self.gNetInGame or not self.gNetGame then return nil;
+        b := StrPos(rest, "[", 0);
+        if not b or :ToInt(SubStr(rest, b + 1, StrLen(rest) - b - 1)) <> self.gNetGame then
+            return nil;
+        vs := StrPos(rest, "vs.", 0);
+        if not vs then return nil;
+        p1 := StrPos(rest, "(", vs);
+        if not p1 then return nil;
+        p2 := StrPos(rest, ")", p1);
+        if not p2 then return nil;
+        t := :Tokens(SubStr(rest, p1 + 1, p2 - p1 - 1));
+        if Length(t) >= 4 then
+        begin
+            self.gNetKomi := t[3];
+            :UpdateInfo();
+        end;
     end,
 
     NetStartGame: func()
@@ -1820,6 +1849,7 @@ DefConst('kGoBase, {
         self.gNetGame := g;
         self.gNetInGame := true;
         self.gMode := 'play;
+        if g then :NetSend("games" && g);     // reply includes the komi
         :SetStatus("Game started.");
     end,
 
