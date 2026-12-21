@@ -191,6 +191,11 @@ DefConst('kGoCRLF, "\u000D000A\u");
 DefConst('kGoLetters, "ABCDEFGHJKLMNOPQRST");     // Go coordinates skip I
 DefConst('kGoIGSFallbackIP, "210.155.158.200");   // IGS, if DNS fails
 
+// server notices containing one of these are shown in the status line
+DefConst('kGoNoticeWords, ["declin", "accept", "match", "Match", "resign",
+    "adjourn", "time", "disconnect", "left", "undo", "not open",
+    "not logged", "Invalid", "invalid", "busy", "playing"]);
+
 DefConst('kGoChallengeItems, [
     "19x19, 10 min, I play Black",
     "19x19, 10 min, I play White",
@@ -1264,6 +1269,11 @@ DefConst('kGoBase, {
         :NetResetGame();
         :SetupIdle(1000);
 
+        // ignore server notices until login is over (the stats reply,
+        // or 10 seconds, whichever comes first)
+        self.gNetQuiet := true;
+        AddDelayedSend(self, 'NetLoginSettled, [], 10000);
+
         // log in (the server reads these lines in order)
         :NetSend(self.gNetLogin);
         if StrLen(self.gNetPass) > 0 then :NetSend(self.gNetPass);
@@ -1416,6 +1426,7 @@ DefConst('kGoBase, {
         begin
             a := :Tokens(rest);
             if Length(a) >= 2 then self.gNetName := a[1];
+            self.gNetQuiet := nil;          // stats reply: login is over
             return nil;
         end;
         if StrPos(rest, "requested with", 0) then return nil;  // the Use <...> line follows
@@ -1444,9 +1455,17 @@ DefConst('kGoBase, {
             or StrPos(rest, "run out of time", 0) or StrPos(rest, "adjourned", 0)
             or StrPos(rest, "forfeit", 0)) then
             return :NetGameOver(rest);
-        // short notices only (declines, accepts, errors); long server
-        // text such as the login banner would wrap and be cut off
-        if StrLen(rest) > 0 and StrLen(rest) <= 56 then :SetStatus(rest);
+        // Only show notices about matches and games, and nothing during
+        // login: the server's welcome text arrives as many short lines.
+        if self.gNetQuiet then return nil;
+        if StrLen(rest) = 0 or StrLen(rest) > 60 then return nil;
+        foreach w in kGoNoticeWords do
+            if StrPos(rest, w, 0) then return :SetStatus(rest);
+    end,
+
+    NetLoginSettled: func()
+    begin
+        self.gNetQuiet := nil;
     end,
 
     NetShout: func(rest)
