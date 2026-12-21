@@ -94,7 +94,9 @@ DefConst('kGoAboutText,
 DefConst('kGoInfoButton, {
     _proto: protoInfoButton,
     viewFlags: vVisible + vClickable,
-    viewJustify: 0,
+    // centre the "i" picture inside the button; position stays relative
+    // to the parent's top left, as for the other buttons
+    viewJustify: vjCenterH + vjCenterV,
     viewSetupFormScript: func()
     begin
         local L, vb, w, h;
