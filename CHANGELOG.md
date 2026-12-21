@@ -3,6 +3,12 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.3.1 (2026-12-21)
+
+- Online handicap: the `handicap N` request now goes out when the first game
+  header arrives (the game is under way), not as soon as the match is created.
+- Connection log shows the newest lines first.
+
 ## 1.3.0 (2026-12-21)
 
 - Online handicap games: three new challenge choices where you play Black with

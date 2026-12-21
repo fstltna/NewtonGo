@@ -18,7 +18,7 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.3.0");
+DefConst('kGoVersion, "1.3.1");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
 DefConst('kGoMaxUndo, 40);        // history depth (memory on 19x19)
@@ -1639,8 +1639,10 @@ DefConst('kGoBase, {
         local txt := "";
         if not self.gNetLog or Length(self.gNetLog) = 0 then
             return GetRoot():Notify(kNotifyAlert, "Go", "No connection log yet.");
-        foreach line in self.gNetLog do txt := txt & line & "\n";
-        GetRoot():Notify(kNotifyAlert, "Go log", txt);
+        // newest first, so the latest replies are visible at the top
+        for i := Length(self.gNetLog) - 1 to 0 by -1 do
+            txt := txt & self.gNetLog[i] & "\n";
+        GetRoot():Notify(kNotifyAlert, "Go log (newest first)", txt);
     end,
 
     NetPrompt: func(n)
@@ -1914,12 +1916,8 @@ DefConst('kGoBase, {
         self.gNetGame := g;
         self.gNetInGame := true;
         self.gMode := 'play;
-        // as Black in a handicap challenge, ask the server for the stones
-        // before the first move; it answers with a "Handicap N" move line
-        if self.gNetColor = 1 and self.gNetPendingHandicap
-           and self.gNetPendingHandicap >= 2 then
-            :NetSend("handicap" && self.gNetPendingHandicap);
-        self.gNetPendingHandicap := nil;
+        // a handicap (if we asked for one) is requested when the first
+        // game header arrives: see NetGameLine
         if g then :NetSend("games" && g);     // reply includes the komi
         :SetStatus("Game started.");
     end,
@@ -1958,6 +1956,13 @@ DefConst('kGoBase, {
             self.gCaps[1] := :ToInt(t[9]);
             self.gNetClock := {wTime: :ToInt(t[5]), wByo: :ToSInt(t[6]),
                                bTime: :ToInt(t[10]), bByo: :ToSInt(t[11])};
+            // as Black in a handicap challenge, ask for the stones now that
+            // the game is under way and before any move; the server answers
+            // with a "Handicap N" move line
+            if self.gNetColor = 1 and self.gNetNext = 0 and self.gNetPendingHandicap
+               and self.gNetPendingHandicap >= 2 then
+                :NetSend("handicap" && self.gNetPendingHandicap);
+            self.gNetPendingHandicap := nil;
             :UpdateInfo();
             return nil;
         end;

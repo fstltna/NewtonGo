@@ -1,6 +1,6 @@
 # Go for Newton
 
-Version 1.3.0. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 1.3.1. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein.
 
