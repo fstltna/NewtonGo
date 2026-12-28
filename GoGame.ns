@@ -18,7 +18,7 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.4.0");
+DefConst('kGoVersion, "1.4.1");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
 DefConst('kGoHandicapKomiHalves, 1);   // 0.5 komi in handicap games
@@ -310,8 +310,12 @@ DefConst('kGoChallengeParams, [
 ]);
 
 // Preferences slip, opened from the i menu's Prefs item
+// A slip stays open when the screen is turned, and is centred again
+DefConst('kGoTurnSlip, func() :SyncView());
+
 DefConst('kGoPrefsSlip, {
     _proto: protoFloatNGo,
+    ReorientToScreen: kGoTurnSlip,
     viewJustify: vjParentCenterH + vjParentCenterV,
     viewBounds: {left: 0, top: 0, right: 220, bottom: 84},
     viewQuitScript: func()
@@ -356,6 +360,7 @@ DefConst('kGoLoginField, {
 
 DefConst('kGoLoginSlip, {
     _proto: protoFloatNGo,
+    ReorientToScreen: kGoTurnSlip,
     viewJustify: vjParentCenterH + vjParentCenterV,
     viewBounds: {left: 0, top: 0, right: 230, bottom: 150},
     viewQuitScript: func()
@@ -395,7 +400,6 @@ DefConst('kGoBase, {
     viewFormat: vfFillWhite + vfFrameBlack + vfPen(2),
     viewJustify: 0,
     viewBounds: {left: 0, top: 0, right: 240, bottom: 320},
-    ReorientToScreen: ROM_DefRotateFunc,
 
     stepChildren: [kGoStatusTemplate, kGoBoardTemplate, kGoInfoTemplate,
                    kGoInfoButton, kGoNewButton, kGoPassButton, kGoUndoButton,
@@ -417,6 +421,25 @@ DefConst('kGoBase, {
     begin
         :UpdateUI();
         :MaybeScheduleAI();
+    end,
+
+    // The screen has been turned.  The usual ROM_DefRotateFunc closes the
+    // application and opens it again; that would end an online connection,
+    // and doing so in the middle of a rotation can hang the Newton.  So we
+    // stay open, take the new size, and make the child views again.
+    ReorientToScreen: func()
+    begin
+        :SyncView();                                 // runs viewSetupFormScript
+        :RedoChildren();
+        AddDelayedSend(self, 'AfterTurn, [], 50);
+        nil;
+    end,
+
+    AfterTurn: func()
+    begin
+        if not self.statusView then return nil;      // closed meanwhile
+        :UpdateUI();
+        :Dirty();
     end,
 
     viewQuitScript: func()

@@ -1,6 +1,6 @@
 # Go for Newton
 
-Version 1.4.0. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 1.4.1. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein.
 
@@ -81,6 +81,7 @@ Not tested yet:
 - **IGS itself** with a registered account. IGS uses the same protocol, and guest login and the
   player list do work there.
 - **Time running out**, and **adjourned games**.
+- **Turning the screen during an online game** (the same change works in NewtonHotline, in Einstein).
 
 If something goes wrong online, **i > Prefs > Connection log** shows the last lines the server sent.
 

@@ -3,6 +3,12 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.4.1 (2026-12-28)
+
+- Turning the screen no longer closes and reopens the app, which ended an online
+  connection and could hang. The game, the connection and any open slip all stay.
+  The same fix was confirmed in NewtonHotline.
+
 ## 1.4.0 (2026-12-21)
 
 - Offline handicap games: after choosing a game under New, a second menu asks
