@@ -17,8 +17,22 @@ A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein
 
 | File | What it is |
 |---|---|
+| `NewtonGo.pkg` | The ready-to-install package, always the latest version |
+| `NewtonGo_1.4.3.pkg` | The same package, kept by version number |
 | `GoGame.f` | The whole game as one NTK text file, with Mac (CR) line endings, ready for NTK |
 | `GoGame.ns` | The same source with Unix line endings, for reading or for git |
+| `icon/` | Extras icon: Mac resource file for NTK, plus PICT and PNG |
+| `pkg/` | Script and compiler patch for building the package without NTK |
+
+After changing `GoGame.ns`, make the NTK copy again:
+
+    tr '\n' '\r' < GoGame.ns > GoGame.f
+
+## Installing
+
+Install `NewtonGo.pkg` like any other package, in Einstein or on the 2100. It appears in Extras as **Go**.
+
+If you built an earlier version yourself with a different Application Symbol, remove that one first. The package uses `Go:fstltna`.
 
 ## Building with NTK 1.6.4
 
@@ -39,6 +53,19 @@ A Go game for the MessagePad 2000/2100 (Newton OS 2.1). It also runs in Einstein
    This copies every slot from the template into the base view when the project builds. That includes the view class, the methods and the child views, so you don't need to draw anything else in the layout.
 7. For the Extras icon, copy the `icon` folder's `NewtonGo Icons` file into your BasiliskII shared folder **together with** its hidden `.rsrc` and `.finf` entries (merge them into the shared folder's own `.rsrc` and `.finf` folders). On the Mac it's a ResEdit resource file holding `PICT` 128 "NewtonGo icon" and its mask, `PICT` 129 "NewtonGo icon!". Add it to the project with **Project > Add File**, then in **Project Settings**, choose "NewtonGo icon" from the icon's **Resource** menu (and "NewtonGo icon!" for the mask, if there's a menu for it). `NewtonGo-icon.png` is the same picture, to view.
 8. Choose **Project > Build Package**, then download the package to Einstein or to the 2100.
+
+## Building without NTK
+
+The included package was made with [tntk](https://github.com/ekoeppen/tntk) on Linux. You need CMake, a C++ compiler, flex, bison and Python 3 with Pillow.
+
+    git clone https://github.com/ekoeppen/tntk && cd tntk
+    cmake -S . -B build -DUSE_DCL=OFF
+    patch -p1 -d build/_deps/newt0-src < ../NewtonGo/pkg/newt0-fixes.patch
+    cmake --build build
+    cd ../NewtonGo
+    python3 pkg/build.py ../tntk/build/tntk ../tntk/examples/native
+
+The patch matters; NewtonGammon's README explains why.
 
 ## Playing
 

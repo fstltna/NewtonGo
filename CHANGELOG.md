@@ -8,6 +8,8 @@ When you build a release, set the same number in NTK's Project Settings.
 - Turning the screen: the app now lays itself out just after the rotation
   instead of during it, because 1.4.2 could lock up in Einstein, even offline.
   The same fix was confirmed there in NewtonHotline 1.0.3.
+- The repository now includes a ready-to-install package, `NewtonGo.pkg`, and
+  the script that builds it without NTK.
 
 ## 1.4.2 (2026-12-28)
 

@@ -1,0 +1,103 @@
+diff --git a/src/newt_core/NewtBC.c b/src/newt_core/NewtBC.c
+index c4d2936..149ac5b 100755
+--- a/src/newt_core/NewtBC.c
++++ b/src/newt_core/NewtBC.c
+@@ -40,6 +40,7 @@ struct nbc_env_t {
+     newtRefVar	constant;		///< 定数フレーム
+ 
+     bool		needargframe;	///< Whether function needs argFrame because of set-lex-scope or find-var
++    bool		hasclosure;			///< Whether a nested function may use our variables
+ };
+ 
+ 
+@@ -64,6 +65,7 @@ typedef struct {
+ #define	LITERALS				(newt_bc_env->literals)							///< 作成中関数オブジェクトのリテラル
+ #define	ARGFRAME				(newt_bc_env->argFrame)							///< 作成中関数オブジェクトの引数フレーム
+ #define	CONSTANT				(newt_bc_env->constant)							///< 定数フレーム
++#define HASCLOSURE			(newt_bc_env->hasclosure)
+ #define NEEDARGFRAME			(newt_bc_env->needargframe)						///< Whether we need argFrame
+ 
+ #define NBCAddLiteral(r)		NBCAddLiteralEnv(newt_bc_env, r)				///< リテラルリストにオブジェクトを追加
+@@ -952,7 +954,11 @@ newtRef NBCFnDone(nbc_env_t ** envP)
+             NcSetSlot(fn, NSSYM0(literals), kNewtRefNIL);
+ 
+         // FasterFunctions optimization
+-        if (!NEWT_MODE_NOS1_FUNCTIONS) {
++        // On a Newton the variables of a 2.x function live on the stack, out of
++        // reach of nested functions.  A CodeBlock keeps them all in its argFrame.
++        if (!NEWT_MODE_NOS1_FUNCTIONS && HASCLOSURE) {
++            NcSetSlot(fn, NS_CLASS, NSSYM0(CodeBlock));
++        } else if (!NEWT_MODE_NOS1_FUNCTIONS) {
+             newtRefVar	indefinite;
+             size_t		numArgs;
+             size_t		numLocals;
+@@ -969,6 +975,15 @@ newtRef NBCFnDone(nbc_env_t ** envP)
+             if (numLocals) {
+                 NcSetSlot(fn, NSSYM0(numArgs), MakeFFNumArgs(numArgs, numLocals));
+             }
++            // the argFrame, if any, only links to the enclosing functions
++            if (NEEDARGFRAME) {
++                newtRefVar	afv[] = {
++                                NSSYM0(_nextArgFrame),	kNewtRefNIL,
++                                NSSYM0(_parent),		kNewtRefNIL,
++                                NSSYM0(_implementor),	kNewtRefNIL
++                            };
++                NcSetSlot(fn, NSSYM0(argFrame), NewtMakeFrame2(3, afv));
++            }
+         }
+ 
+         *envP = env->parent;
+@@ -1032,7 +1047,7 @@ void NBCGenBC_stmt(nps_syntax_node_t * stree, nps_node_t r, bool ret)
+         return;
+     }
+ 
+-    if (r != kNewtRefUnbind)
++    if (r != kNewtRefUnbind && ret)		// a literal used as a statement does nothing
+         NBCGenPUSH(r);
+ }
+ 
+@@ -1361,7 +1376,17 @@ void NBCGenIfThenElse(nps_syntax_node_t * stree, nps_node_t cond,
+     // THEN 文
+     NBCGenBC_stmt(stree, ifthen, ret);
+ 
+-    if (ifelse == kNewtRefUnbind)
++    if (ifelse == kNewtRefUnbind && ret)
++    {
++        // the value is wanted: an "if" that isn't taken returns NIL
++        uint32_t	then_done;
++
++        then_done = NBCGenBranch(kNBCBranch);
++        NBCBackPatch(cond_cx, CX);
++        NBCGenPUSH(kNewtRefNIL);
++        NBCBackPatch(then_done, CX);
++    }
++    else if (ifelse == kNewtRefUnbind)
+     {
+         NBCBackPatch(cond_cx, CX);				// 条件文をバックパッチ
+     }
+@@ -1852,7 +1877,7 @@ void NBCGenStringer(nps_syntax_node_t * stree, nps_node_t op1, nps_node_t op2,
+     }
+ 
+     NBCGenBC_op(stree, op2);
+-    NBCGenPUSH(kNewtRefUnbind);
++    NBCGenPUSH(NSSYM0(array));
+     NBCGenCode(kNBCMakeArray, numArgs);
+ 
+     NBCGenFreq(kNBCStringer);
+@@ -2072,6 +2097,7 @@ void NBCGenFn(nps_syntax_node_t * stree, nps_node_t args, nps_node_t expr)
+     funcType = NewtRefFunctionType(fn);
+     if (funcType == kNewtCodeBlock
+         || (funcType == kNewtFastFunction && (NewtRefIsNotNIL(argFrame) || numLocals > 0))) {
++        HASCLOSURE = true;
+         NEEDARGFRAME = true;
+         NBCGenCode(kNBCSetLexScope, 0);
+     }
+@@ -2239,7 +2265,7 @@ void NBCGenMakeArray(nps_syntax_node_t * stree, nps_node_t klass, nps_node_t r)
+     NBCGenBC_op(stree, r);
+     n = NBCCountNumArgs(stree, r);
+ 
+-    NBCGenPUSH(klass);
++    NBCGenPUSH(klass == kNewtRefUnbind ? NSSYM0(array) : klass);
+     NBCGenCode(kNBCMakeArray, n);
+ }
+ 
