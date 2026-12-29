@@ -3,6 +3,11 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.4.2 (2026-12-28)
+
+- The app draws its whole background and border when it opens or the screen is
+  turned (the same way as NewtonGammon and NewtonHotline).
+
 ## 1.4.1 (2026-12-28)
 
 - Turning the screen no longer closes and reopens the app, which ended an online

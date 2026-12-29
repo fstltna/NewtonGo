@@ -18,7 +18,7 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.4.1");
+DefConst('kGoVersion, "1.4.2");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
 DefConst('kGoHandicapKomiHalves, 1);   // 0.5 komi in handicap games
@@ -417,10 +417,27 @@ DefConst('kGoBase, {
             if not :LoadGame() then :NewGame(9, true);
     end,
 
+    // Changing child views while the app is still opening makes the Newton
+    // skip its first full drawing, so that waits until just afterwards.
     viewSetupDoneScript: func()
     begin
-        :UpdateUI();
+        AddDelayedSend(self, 'FirstPaint, [], 50);
+        nil;
+    end,
+
+    FirstPaint: func()
+    begin
+        if not self.statusView then return nil;      // closed again already
+        :AfterTurn();
         :MaybeScheduleAI();
+    end,
+
+    // paint the background and frame ourselves, so nothing behind shows
+    viewDrawScript: func()
+    begin
+        local b := :LocalBox();
+        :DrawShape(MakeRect(b.left, b.top, b.right, b.bottom),
+                   {penSize: 2, penPattern: vfBlack, fillPattern: vfWhite});
     end,
 
     // The screen has been turned.  The usual ROM_DefRotateFunc closes the
