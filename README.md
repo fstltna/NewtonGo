@@ -81,7 +81,7 @@ Not tested yet:
 - **IGS itself** with a registered account. IGS uses the same protocol, and guest login and the
   player list do work there.
 - **Time running out**, and **adjourned games**.
-- **Turning the screen during an online game** (the same change works in NewtonHotline, in Einstein).
+- **Turning the screen in the middle of an online game** (turning it is confirmed in Einstein).
 
 If something goes wrong online, **i > Prefs > Connection log** shows the last lines the server sent.
 
