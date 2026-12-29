@@ -18,7 +18,7 @@
 // =====================================================================
 
 // Version shown in About. Bumped with every change; see CHANGELOG.md.
-DefConst('kGoVersion, "1.4.2");
+DefConst('kGoVersion, "1.4.3");
 
 DefConst('kGoKomiHalves, 15);     // 7.5 komi, kept in half points
 DefConst('kGoHandicapKomiHalves, 1);   // 0.5 komi in handicap games
@@ -311,7 +311,7 @@ DefConst('kGoChallengeParams, [
 
 // Preferences slip, opened from the i menu's Prefs item
 // A slip stays open when the screen is turned, and is centred again
-DefConst('kGoTurnSlip, func() :SyncView());
+DefConst('kGoTurnSlip, func() AddDelayedSend(self, 'SyncView, [], 500));
 
 DefConst('kGoPrefsSlip, {
     _proto: protoFloatNGo,
@@ -440,12 +440,20 @@ DefConst('kGoBase, {
                    {penSize: 2, penPattern: vfBlack, fillPattern: vfWhite});
     end,
 
-    // The screen has been turned.  The usual ROM_DefRotateFunc closes the
-    // application and opens it again; that would end an online connection,
-    // and doing so in the middle of a rotation can hang the Newton.  So we
-    // stay open, take the new size, and make the child views again.
+    // The screen is being turned.  The usual ROM_DefRotateFunc closes the
+    // application and opens it again, which would end the connection, so we
+    // stay open.  The system has locked the screen and is still busy with
+    // the other applications now: only make a note, and do the work after.
     ReorientToScreen: func()
     begin
+        AddDelayedSend(self, 'Turned, [], 300);
+        nil;
+    end,
+
+    // take the new size, and make the child views again
+    Turned: func()
+    begin
+        if not self.statusView then return nil;      // closed meanwhile
         :SyncView();                                 // runs viewSetupFormScript
         :RedoChildren();
         AddDelayedSend(self, 'AfterTurn, [], 50);

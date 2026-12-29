@@ -3,6 +3,12 @@
 The version is set in `GoGame.ns` (`kGoVersion`) and shown in the app's About slip.
 When you build a release, set the same number in NTK's Project Settings.
 
+## 1.4.3 (2026-12-28)
+
+- Turning the screen: the app now lays itself out just after the rotation
+  instead of during it, because 1.4.2 could lock up in Einstein, even offline.
+  The same fix was confirmed there in NewtonHotline 1.0.3.
+
 ## 1.4.2 (2026-12-28)
 
 - The app draws its whole background and border when it opens or the screen is
